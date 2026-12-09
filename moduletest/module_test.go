@@ -33,8 +33,8 @@ func TestMain(m *testing.M) {
 	if err != nil {
 		panic(err)
 	}
-	out := filepath.Join(dir, "nina-search.wasm")
-	cmd := exec.Command("go", "build", "-buildmode=c-shared", "-o", out, "../cmd/nina-search")
+	out := filepath.Join(dir, "nina-searxng.wasm")
+	cmd := exec.Command("go", "build", "-buildmode=c-shared", "-o", out, "../cmd/nina-searxng")
 	cmd.Env = append(os.Environ(), "GOOS=wasip1", "GOARCH=wasm", "CGO_ENABLED=0")
 	cmd.Stderr = os.Stderr
 	if err := cmd.Run(); err != nil {
@@ -80,7 +80,7 @@ func load(t *testing.T, out http.RoundTripper, config string) (*wasmplug.Plugin,
 		os.WriteFile(filepath.Join(data, "config"), []byte(config), 0o600)
 	}
 	var log bytes.Buffer
-	p, err := wasmplug.Load(context.Background(), wasm, wasmplug.Config{Name: "search", Data: data, Out: out, Log: &log, Tick: -1})
+	p, err := wasmplug.Load(context.Background(), wasm, wasmplug.Config{Name: "searxng", Data: data, Out: out, Log: &log, Tick: -1})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -99,20 +99,9 @@ type answer struct {
 }
 
 func TestItsSearchInHerHost(t *testing.T) {
-	s := &services{files: map[string]string{"https://cse.google.com/cse/cse.js": "cse.js", "https://cse.google.com/cse/element/v1": "cse-element.js",
-		"https://html.duckduckgo.com/html/": "ddg.html"}}
-	// by default Google's box only (DuckDuckGo refuses her honest User-Agent); both when set
-	p, _ := load(t, s, "")
-	if _, err := p.Tool(context.Background(), []byte("nina_web_search"), []byte(`{"query": "heat pump"}`)); err != nil {
-		t.Fatal(err)
-	}
-	for _, r := range s.reqs {
-		if strings.Contains(r, "duckduckgo") || !strings.Contains(r, "cse.google.com") {
-			t.Errorf("by default: %v", s.reqs)
-		}
-	}
-	p, log := load(t, s, `{"engines": "google cse, duckduckgo"}`)
-	b, err := p.Tool(context.Background(), []byte("nina_web_search"), []byte(`{"query": "heat pump", "top": 3}`))
+	s := &services{files: map[string]string{"https://cse.google.com/cse/cse.js": "cse.js", "https://cse.google.com/cse/element/v1": "cse-element.js"}}
+	p, log := load(t, s, "")
+	b, err := p.Tool(context.Background(), []byte("nina_web_search"), []byte(`{"query": "heat pump", "top": 1}`))
 	if err != nil {
 		t.Fatalf("%v (log: %s)", err, log)
 	}
@@ -120,25 +109,21 @@ func TestItsSearchInHerHost(t *testing.T) {
 	if err := json.Unmarshal(b, &a); err != nil {
 		t.Fatalf("not JSON: %v: %s", err, b)
 	}
-	// two from Google's box (one with a picture), two from DuckDuckGo's page (its advert left out); three asked for
-	if a.Query != "heat pump" || len(a.Results) != 3 || a.Results[0].URL != "https://wiki.example.org/Heat_pump" ||
+	// Google's box gave two (the one with a picture first); one asked for
+	if a.Query != "heat pump" || len(a.Results) != 1 || a.Results[0].URL != "https://wiki.example.org/Heat_pump" ||
 		a.Results[0].Engines[0] != "google cse" || len(a.Unresponsive) != 0 {
 		t.Errorf("its answer: %s", b)
 	}
-	engines := map[string]bool{}
-	for _, r := range a.Results {
-		for _, e := range r.Engines {
-			engines[e] = true
+	for _, r := range s.reqs { // Google's box only
+		if !strings.HasPrefix(r, "GET https://cse.google.com/") {
+			t.Errorf("asked: %v", s.reqs)
 		}
 	}
-	if !engines["google cse"] || !engines["duckduckgo"] {
-		t.Errorf("both services in its first three: %s", b)
-	}
-	// DuckDuckGo's bot check: said in its answer and its log, Google's results kept
-	s.code = map[string]int{"https://html.duckduckgo.com/html/": 202}
-	b, err = p.Tool(context.Background(), []byte("nina_web_search"), []byte(`{"query": "heat pump"}`))
-	if err != nil || !bytes.Contains(b, []byte(`["duckduckgo","its bot check (not a person)"]`)) || !strings.Contains(log.String(), "search: duckduckgo: its bot check") {
-		t.Errorf("a service's bot check: %v %s (log %s)", err, b, log)
+	// its answer an error: said, in its log too
+	s.files["https://cse.google.com/cse/element/v1"] = "cse-error.js"
+	if _, err := p.Tool(context.Background(), []byte("nina_web_search"), []byte(`{"query": "heat pump"}`)); err == nil ||
+		!strings.Contains(err.Error(), "Too many requests") || !strings.Contains(log.String(), "search: google cse: Too many requests") {
+		t.Errorf("Google's box refusing: %v (log %s)", err, log)
 	}
 	// CONTROL: no query, no search
 	if _, err := p.Tool(context.Background(), []byte("nina_web_search"), []byte(`{}`)); err == nil {
@@ -147,29 +132,28 @@ func TestItsSearchInHerHost(t *testing.T) {
 }
 
 func TestItsSettings(t *testing.T) {
-	s := &services{files: map[string]string{"https://html.duckduckgo.com/html/": "ddg.html"}}
-	p, _ := load(t, s, `{"engines": "duckduckgo", "safe": true}`)
-	b, err := p.Tool(context.Background(), []byte("nina_web_search"), []byte(`{"query": "x"}`))
-	if err != nil {
+	s := &services{files: map[string]string{"https://cse.google.com/cse/cse.js": "cse.js", "https://cse.google.com/cse/element/v1": "cse-element.js"}}
+	p, _ := load(t, s, `{"cx": "partner-pub-0000000000000000:mine", "safe": true, "lang": "ro"}`)
+	if _, err := p.Tool(context.Background(), []byte("nina_web_search"), []byte(`{"query": "x"}`)); err != nil {
 		t.Fatal(err)
 	}
 	for _, r := range s.reqs {
-		if strings.Contains(r, "google.com") {
-			t.Errorf("Google asked with DuckDuckGo alone on: %v", s.reqs)
+		if !strings.Contains(r, "cx=partner-pub-0000000000000000%3Amine") {
+			t.Errorf("its own search box not asked: %v", s.reqs)
 		}
 	}
-	if !bytes.Contains(b, []byte("docs.example.org")) {
-		t.Errorf("its answer: %s", b)
+	if q := s.reqs[len(s.reqs)-1]; !strings.Contains(q, "safe=medium") || !strings.Contains(q, "hl=ro") {
+		t.Errorf("safe search and the language not asked: %s", q)
 	}
-	if code, ui, err := p.UI(context.Background(), []byte("GET"), []byte("/settings"), nil); err != nil || code != 200 || string(ui) != `{"engines":"duckduckgo","lang":"en","safe":true}` {
+	if code, ui, err := p.UI(context.Background(), []byte("GET"), []byte("/settings"), nil); err != nil || code != 200 || string(ui) != `{"engines":"google cse","lang":"ro","safe":true}` {
 		t.Errorf("its settings: %d %s %v", code, ui, err)
 	}
-	// CONTROL: a service it does not know refuses its start
+	// CONTROL: a service it does not have refuses its start (DuckDuckGo was dropped)
 	data := t.TempDir()
-	os.WriteFile(filepath.Join(data, "config"), []byte(`{"engines": "altavista"}`), 0o600)
-	if _, err := wasmplug.Load(context.Background(), wasm, wasmplug.Config{Name: "search", Data: data, Tick: -1}); err == nil ||
-		!strings.Contains(err.Error(), `no search service called "altavista"`) {
-		t.Errorf("CONTROL: an unknown service: %v", err)
+	os.WriteFile(filepath.Join(data, "config"), []byte(`{"engines": "duckduckgo"}`), 0o600)
+	if _, err := wasmplug.Load(context.Background(), wasm, wasmplug.Config{Name: "searxng", Data: data, Tick: -1}); err == nil ||
+		!strings.Contains(err.Error(), `no search service called "duckduckgo"`) {
+		t.Errorf("CONTROL: a service it does not have: %v", err)
 	}
 }
 
@@ -178,7 +162,7 @@ func TestTheRealServices(t *testing.T) {
 	if os.Getenv("NINA_SEARCH_LIVE") == "" {
 		t.Skip("NINA_SEARCH_LIVE=1: the real services")
 	}
-	p, log := load(t, nil, os.Getenv("NINA_SEARCH_CONFIG")) // e.g. {"engines": "google cse, duckduckgo"}
+	p, log := load(t, nil, "")
 	for _, q := range []string{"what is a heat pump", "Danube river length"} {
 		b, err := p.Tool(context.Background(), []byte("nina_web_search"), []byte(`{"query": "`+q+`", "top": 5}`))
 		if err != nil {

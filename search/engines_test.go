@@ -81,42 +81,9 @@ func TestCSE(t *testing.T) {
 	}
 }
 
-func TestDuckDuckGo(t *testing.T) {
-	var reqs []string
-	h := served{files: map[string]string{"https://html.duckduckgo.com/html/": "ddg.html"}, reqs: &reqs}
-	rs, err := (&DDG{}).Search(h, "list comprehension", Options{}, make([]byte, 64<<10))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(rs) != 2 {
-		t.Fatalf("results (its advert left out): %+v", rs)
-	}
-	if rs[0].URL != "https://docs.example.org/lists/comprehension.html" || rs[0].Title != "Lists & comprehensions - Example Docs" ||
-		rs[0].Content != "A list comprehension makes a new list from another's items, in one line." {
-		t.Errorf("a direct link: %+v", rs[0])
-	}
-	if rs[1].URL != "https://blog.example.net/post?id=7&lang=en" || rs[1].Title != "A blog's post" || rs[1].Content != "Seven ways, each shown." {
-		t.Errorf("its redirect: %+v", rs[1])
-	}
-	if r := reqs[0]; !strings.HasPrefix(r, "POST https://html.duckduckgo.com/html/\n") || !strings.HasSuffix(r, "\n\nq=list+comprehension&b=&kl=wt-wt&kp=-2") ||
-		!strings.Contains(r, "\nContent-Type: application/x-www-form-urlencoded\n") {
-		t.Errorf("its request: %q", r)
-	}
-	// CONTROL: its bot check, as a 202 or as its challenge page, is said
-	h.codes = map[string]int{"https://html.duckduckgo.com/html/": 202}
-	if _, err := (&DDG{}).Search(h, "q", Options{}, make([]byte, 64<<10)); err != ErrBotCheck {
-		t.Errorf("a 202: %v", err)
-	}
-	h.codes = nil
-	h.files["https://html.duckduckgo.com/html/"] = "ddg-challenge.html"
-	if _, err := (&DDG{}).Search(h, "q", Options{}, make([]byte, 64<<10)); err != ErrBotCheck {
-		t.Errorf("its challenge page: %v", err)
-	}
-}
-
 func TestAnswerAsSearXNGs(t *testing.T) {
-	o := Outcome{Results: []Result{{URL: "https://a.example/?x=1&y=<2>", Title: `"Quoted" \ title`, Content: "line\none ", Engines: []string{"google cse", "duckduckgo"},
-		Positions: []int{1, 3}, Score: 2.6667}, {URL: "https://b.example", Title: "B"}}, Unanswered: []string{"duckduckgo: its bot check (not a person)"}}
+	o := Outcome{Results: []Result{{URL: "https://a.example/?x=1&y=<2>", Title: `"Quoted" \ title`, Content: "line\none ", Engines: []string{"google cse", "another"},
+		Positions: []int{1, 3}, Score: 2.6667}, {URL: "https://b.example", Title: "B"}}, Unanswered: []string{"another: HTTP 503"}}
 	b := AppendJSON(nil, "q \"x\"", o, 1)
 	h := NativeHost{}
 	val := make([]byte, 256)
@@ -128,8 +95,8 @@ func TestAnswerAsSearXNGs(t *testing.T) {
 		return string(val[:n])
 	}
 	if get("query") != `q "x"` || get("results#") != "1" || get("results.0.url") != "https://a.example/?x=1&y=<2>" ||
-		get("results.0.title") != `"Quoted" \ title` || get("results.0.content") != "line\none " || get("results.0.engines.1") != "duckduckgo" ||
-		get("results.0.score") != "2.6667" || get("unresponsive_engines.0.1") != "its bot check (not a person)" || get("number_of_results") != "2" {
+		get("results.0.title") != `"Quoted" \ title` || get("results.0.content") != "line\none " || get("results.0.engines.1") != "another" ||
+		get("results.0.score") != "2.6667" || get("unresponsive_engines.0.1") != "HTTP 503" || get("number_of_results") != "2" {
 		t.Errorf("its answer: %s", b)
 	}
 }

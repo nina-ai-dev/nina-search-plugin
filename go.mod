@@ -1,4 +1,4 @@
-module github.com/nina-ai-dev/nina-search-plugin
+module github.com/nina-ai-dev/nina-searxng
 
 go 1.26.0
 

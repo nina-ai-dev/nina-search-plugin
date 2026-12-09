@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nina-ai-dev/nina-search-plugin/search"
+	"github.com/nina-ai-dev/nina-searxng/search"
 )
 
 var builtin = []string{
@@ -57,7 +57,7 @@ func main() {
 		}
 	}
 	h := search.NativeHost{}
-	engines := []search.Engine{&search.CSE{Now: func() int64 { return time.Now().Unix() }}, &search.DDG{}}
+	engines := []search.Engine{&search.CSE{Now: func() int64 { return time.Now().Unix() }}}
 	buf := make([]byte, 512<<10)
 	var sumOver, sumAny, sumTheirs int
 	if *each {
@@ -114,7 +114,7 @@ func main() {
 			}
 		}
 		same := true
-		for _, e := range []string{"google cse", "duckduckgo"} {
+		for _, e := range []string{"google cse", "duckduckgo"} { // SearXNG's too: like for like is Google's box alone
 			had := false
 			for _, r := range ours.Results {
 				for _, x := range r.Engines {

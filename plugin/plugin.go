@@ -1,4 +1,4 @@
-// Package plugin is Nina's search plugin: her web search's own engine (nina-live websearch tries it first, through its
+// Package plugin is Nina's SearXNG plugin: her web search's own engine (nina-live websearch tries it first, through its
 // tool nina_web_search), in place of a SearXNG server. Its settings: which services to ask, the results' language,
 // safe search, another programmable search engine's id.
 package plugin
@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nina-ai-dev/nina-search-plugin/search"
+	"github.com/nina-ai-dev/nina-searxng/search"
 )
 
 // Host is Nina's facilities as the plugin uses them.
@@ -22,7 +22,7 @@ type Host interface {
 
 // Settings as saved (config_get: a JSON object, every key optional).
 type Settings struct {
-	Engines []string // "google cse" (default), "duckduckgo" (its bot check refuses Nina's honest User-Agent, 2026-12-09)
+	Engines []string // "google cse" (the only one: DuckDuckGo refused Nina's honest User-Agent and was dropped, 2026-12-09)
 	Lang    string   // "en"
 	Safe    bool
 	CX      string // another programmable search engine's id
@@ -81,10 +81,8 @@ func (p *Plugin) load() error {
 		switch e {
 		case "google cse":
 			p.engines = append(p.engines, &search.CSE{CX: p.set.CX, Now: func() int64 { return p.H.Now().Unix() }})
-		case "duckduckgo":
-			p.engines = append(p.engines, &search.DDG{})
 		default:
-			return errors.New("no search service called " + strconv.Quote(e) + " (google cse, duckduckgo)")
+			return errors.New("no search service called " + strconv.Quote(e) + " (google cse)")
 		}
 	}
 	if len(p.engines) == 0 {
