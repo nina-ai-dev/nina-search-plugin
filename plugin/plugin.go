@@ -22,7 +22,7 @@ type Host interface {
 
 // Settings as saved (config_get: a JSON object, every key optional).
 type Settings struct {
-	Engines []string // "google cse", "duckduckgo" (default both, in that order)
+	Engines []string // "google cse" (default), "duckduckgo" (its bot check refuses Nina's honest User-Agent, 2026-12-09)
 	Lang    string   // "en"
 	Safe    bool
 	CX      string // another programmable search engine's id
@@ -46,7 +46,7 @@ func (p *Plugin) Start() error {
 }
 
 func (p *Plugin) load() error {
-	p.set = Settings{Engines: []string{"google cse", "duckduckgo"}, Lang: "en"}
+	p.set = Settings{Engines: []string{"google cse"}, Lang: "en"}
 	n, err := p.H.ConfigGet(p.buf)
 	if err == nil && n > 0 {
 		doc := append([]byte(nil), p.buf[:n]...)

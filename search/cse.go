@@ -20,7 +20,9 @@ type CSE struct {
 // DefaultCX: a public site's search box (the one SearXNG's google cse engine asks too).
 const DefaultCX = "partner-pub-8993703457585266:4862972284"
 
-const browserUA = "Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0"
+// UserAgent: who asks, said plainly to every service (never a browser's name: a service's check on programs is
+// its own to make; nina-controller and the maintainer, 2026-12-09)
+var UserAgent = "Nina/0.1.0 (+https://github.com/nina-ai-dev)"
 
 func (c *CSE) Name() string { return "google cse" }
 
@@ -40,7 +42,7 @@ func (c *CSE) token(h Host, buf []byte) error {
 	if c.tok != "" && now < c.until {
 		return nil
 	}
-	st, n, err := h.HTTP([]byte("GET https://cse.google.com/cse/cse.js?cx="+queryEscape(c.cx())+"\nUser-Agent: "+browserUA+"\n\n"), buf)
+	st, n, err := h.HTTP([]byte("GET https://cse.google.com/cse/cse.js?cx="+queryEscape(c.cx())+"\nUser-Agent: "+UserAgent+"\n\n"), buf)
 	if err != nil {
 		return err
 	}
@@ -78,7 +80,7 @@ func (c *CSE) Search(h Host, query string, o Options, buf []byte) ([]Result, err
 	if c.exp != "" {
 		u += "&exp=" + queryEscape(c.exp)
 	}
-	st, n, err := h.HTTP([]byte("GET "+u+"\nUser-Agent: "+browserUA+"\nAccept: */*\nReferer: https://cse.google.com/\n\n"), buf)
+	st, n, err := h.HTTP([]byte("GET "+u+"\nUser-Agent: "+UserAgent+"\nAccept: */*\nReferer: https://cse.google.com/\n\n"), buf)
 	if err != nil {
 		return nil, err
 	}

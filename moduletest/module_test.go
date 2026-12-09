@@ -101,7 +101,17 @@ type answer struct {
 func TestItsSearchInHerHost(t *testing.T) {
 	s := &services{files: map[string]string{"https://cse.google.com/cse/cse.js": "cse.js", "https://cse.google.com/cse/element/v1": "cse-element.js",
 		"https://html.duckduckgo.com/html/": "ddg.html"}}
-	p, log := load(t, s, "")
+	// by default Google's box only (DuckDuckGo refuses her honest User-Agent); both when set
+	p, _ := load(t, s, "")
+	if _, err := p.Tool(context.Background(), []byte("nina_web_search"), []byte(`{"query": "heat pump"}`)); err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range s.reqs {
+		if strings.Contains(r, "duckduckgo") || !strings.Contains(r, "cse.google.com") {
+			t.Errorf("by default: %v", s.reqs)
+		}
+	}
+	p, log := load(t, s, `{"engines": "google cse, duckduckgo"}`)
 	b, err := p.Tool(context.Background(), []byte("nina_web_search"), []byte(`{"query": "heat pump", "top": 3}`))
 	if err != nil {
 		t.Fatalf("%v (log: %s)", err, log)
@@ -168,7 +178,7 @@ func TestTheRealServices(t *testing.T) {
 	if os.Getenv("NINA_SEARCH_LIVE") == "" {
 		t.Skip("NINA_SEARCH_LIVE=1: the real services")
 	}
-	p, log := load(t, nil, "")
+	p, log := load(t, nil, os.Getenv("NINA_SEARCH_CONFIG")) // e.g. {"engines": "google cse, duckduckgo"}
 	for _, q := range []string{"what is a heat pump", "Danube river length"} {
 		b, err := p.Tool(context.Background(), []byte("nina_web_search"), []byte(`{"query": "`+q+`", "top": 5}`))
 		if err != nil {

@@ -7,7 +7,7 @@ It does what SearXNG did for her:
 
 - **asks two services:**
   - Google's programmable search box, the way a web page's search box asks it (with the box's own token, no key);
-  - DuckDuckGo's HTML page;
+  - DuckDuckGo's HTML page, if turned on in its settings (see below);
 - **merges duplicates:** a page both services found becomes one result. The address is compared without its scheme. The result keeps the longer text and title, and https over http;
 - **scores:** a result's score is the sum of 1/place over the places it was found, times the number of services that found it;
 - **groups (the "classifier"):** results with a picture are kept together, up to 8 more within 20 places, as a page of results shows them;
@@ -15,7 +15,7 @@ It does what SearXNG did for her:
 
 nina-live's `web_search` asks it first (`provides: search`, tool `nina_web_search`). If it fails, she asks a SearXNG server if one is set, then Gemini's grounding.
 
-No SearXNG code is used. Its behaviour was read and compared, not translated (see NOTICE).
+It is written in Go, with no SearXNG file copied. But its merging, scoring and grouping follow SearXNG's own source (`searx/results.py`), read for this, and its two requests follow SearXNG's `google_cse` and `duckduckgo` engines (see NOTICE).
 
 ## Settings
 
@@ -23,7 +23,7 @@ Settings go in the plugin's config (her Settings, `plugin_config`). Every key is
 
 | key | default | |
 |---|---|---|
-| `engines` | `google cse, duckduckgo` | the services asked |
+| `engines` | `google cse` | the services asked (`google cse, duckduckgo`: both) |
 | `lang` | `en` | the results' language |
 | `safe` | `false` | safe search |
 | `cx` | a public site's box | another programmable search engine's id |
@@ -46,7 +46,12 @@ Compared with Pascal's SearXNG on 10 invented queries, where the same services a
 - with the same input lists, the order is SearXNG's exactly (`TestTheSameOrderAsSearXNG`);
 - the difference comes from Google's box: it answers a little differently on each call. Asked twice, our own engine's first ten differ by about four.
 
-DuckDuckGo often shows bots its check page. When it does, the answer says so in `unresponsive_engines`, and Google's results are kept.
+It asks every service under its own name (User-Agent `Nina/0.1.0 (+https://github.com/nina-ai-dev)`), never a browser's. Asked so, on the same 10 queries (2026-12-09, `go run ./cmd/search-compare -each`):
+
+- Google's box answered all 10, with 20 results each;
+- DuckDuckGo refused all 10 with its check on programs.
+
+DuckDuckGo is therefore off by default. Turned on, its refusal is reported in `unresponsive_engines` and never got round.
 
 ## Licence
 

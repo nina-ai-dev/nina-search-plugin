@@ -38,7 +38,10 @@ func main() {
 	top := flag.Int("top", 10, "the first results compared")
 	qf := flag.String("queries", "", "a file of queries, one a line (default: the built-in invented ones)")
 	asJSON := flag.Bool("json", false, "one JSON line per query")
+	each := flag.Bool("each", false, "each service alone: how many results it gave, or what it answered instead (no SearXNG)")
+	ua := flag.String("ua", search.UserAgent, "the User-Agent said to the services")
 	flag.Parse()
+	search.UserAgent = *ua
 	qs := builtin
 	if *qf != "" {
 		f, err := os.Open(*qf)
@@ -57,6 +60,24 @@ func main() {
 	engines := []search.Engine{&search.CSE{Now: func() int64 { return time.Now().Unix() }}, &search.DDG{}}
 	buf := make([]byte, 512<<10)
 	var sumOver, sumAny, sumTheirs int
+	if *each {
+		for _, e := range engines {
+			got, failed := 0, map[string]int{}
+			for _, q := range qs {
+				rs, err := e.Search(h, q, search.Options{}, buf)
+				if err != nil {
+					failed[err.Error()]++
+					fmt.Printf("%-12s %-36.36s %v\n", e.Name(), q, err)
+					continue
+				}
+				got++
+				fmt.Printf("%-12s %-36.36s %d results\n", e.Name(), q, len(rs))
+				time.Sleep(time.Second)
+			}
+			fmt.Printf("%s: answered %d of %d (User-Agent %q); instead: %v\n\n", e.Name(), got, len(qs), search.UserAgent, failed)
+		}
+		return
+	}
 	for _, q := range qs {
 		ours, err := search.Search(h, engines, q, search.Options{}, buf)
 		var theirs sx

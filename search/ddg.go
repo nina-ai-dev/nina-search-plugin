@@ -6,8 +6,9 @@ import (
 	"strings"
 )
 
-// DDG is DuckDuckGo's page without JavaScript (html.duckduckgo.com), its form sent as a browser sends it. It often
-// answers a program with its bot check instead (HTTP 202, or a page with its challenge form): said, never retried.
+// DDG is DuckDuckGo's page without JavaScript (html.duckduckgo.com), asked under Nina's own name (UserAgent). It
+// answers a program with its bot check instead (HTTP 202, or a page with its challenge form): said, never retried,
+// never got round. Off by default: with an honest User-Agent it refused 10 of 10 queries (2026-12-09).
 type DDG struct {
 	Region string // its kl: "wt-wt" (no region) by default
 }
@@ -28,10 +29,8 @@ func (d *DDG) Search(h Host, query string, o Options, buf []byte) ([]Result, err
 	} else {
 		form += "&kp=-2"
 	}
-	req := "POST https://html.duckduckgo.com/html/\nUser-Agent: " + browserUA +
-		"\nAccept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\nAccept-Language: en-US,en;q=0.5" +
-		"\nContent-Type: application/x-www-form-urlencoded\nOrigin: https://html.duckduckgo.com\nReferer: https://html.duckduckgo.com/" +
-		"\nSec-Fetch-Dest: document\nSec-Fetch-Mode: navigate\nSec-Fetch-Site: same-origin\nSec-Fetch-User: ?1\n\n" + form
+	req := "POST https://html.duckduckgo.com/html/\nUser-Agent: " + UserAgent +
+		"\nAccept: text/html\nContent-Type: application/x-www-form-urlencoded\n\n" + form
 	st, n, err := h.HTTP([]byte(req), buf)
 	if err != nil {
 		return nil, err

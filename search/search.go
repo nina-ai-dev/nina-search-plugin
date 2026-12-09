@@ -1,5 +1,5 @@
 // Package search is Nina's web search without a search API of her own (Google gives none without billing): it asks
-// several public search services as a browser's page would, merges the same page found by several into one result,
+// public search services under her own name (UserAgent), merges the same page found by several into one result,
 // and ranks them (more services and higher places first). What SearXNG did for her, in a module of her own: no
 // server to run, the same on a phone. Small: no fmt, no encoding/json, no net/http (Nina's facilities, Host).
 package search

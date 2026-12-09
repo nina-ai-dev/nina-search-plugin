@@ -1,12 +1,12 @@
 # nina-search-plugin: Nina's own web search, in place of a SearXNG server (Google gives no search API without billing):
-# it asks Google's programmable search box (as a web page's search box does, no key) and DuckDuckGo's HTML page,
+# it asks Google's programmable search box (its own token, no key; DuckDuckGo's HTML page if set), under its own name,
 # merges the same page found by both, scores and groups the results as SearXNG does, and answers in SearXNG's JSON.
 # nina-live's web search (websearch) asks it first, then SearXNG if one is set, then Gemini's grounding. A module in
 # her process, so the same on a phone as on a Pi.
 name: search
 kind: endpoints                 # no Metis domain of its own: its tool is her web search's
 version: 0.1.0
-line: "web search: Google's programmable search and DuckDuckGo, merged and ranked as SearXNG does, for her web_search (no server, no key)"
+line: "web search: Google's programmable search (and DuckDuckGo if set), merged and ranked as SearXNG does, for her web_search (no server, no key)"
 module:                         # a WASM module in Nina's own process, on her contract (nina-live wasmplug/ABI.md): her
   wasm: nina-search.wasm        # http, JSON, settings and log facilities; its release carries nina-search.wasm
   mcp: true                     # Nina serves MCP for it from these tools
@@ -17,7 +17,7 @@ module:                         # a WASM module in Nina's own process, on her co
 provides:                       # her skills it provides (nina-live app/skills.go)
   search: true                  # her web search's own engine, tried first
 # Its settings (its data folder's config, plugin_config; every key optional):
-#   engines: "google cse, duckduckgo"   the services asked, in order
+#   engines: "google cse"               the services asked, in order ("google cse, duckduckgo": both)
 #   lang: en                            the results' language
 #   safe: false                         safe search
 #   cx: ""                              another programmable search engine's id (default: a public site's search box)

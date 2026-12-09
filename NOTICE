@@ -1,5 +1,9 @@
 nina-search-plugin
+Not affiliated with or endorsed by the SearXNG project.
 Copyright © 2026 ibnHatab. Licensed under the Anti-Capitalist Software License v1.4 (LICENSE).
 
-Written for Nina from the public behaviour of the services it asks (their addresses, parameters and answers); it
-contains no code of SearXNG (AGPL-3.0), whose results it is compared with in its tests.
+Written in Go for Nina; no file of SearXNG (AGPL-3.0) is copied. Not every part was written from the services'
+behaviour alone: the merging, scoring and grouping (search/search.go) follow SearXNG's searx/results.py, read for
+this, with its constants (8 and 20 for the grouping); the Google request (search/cse.go: its parameters and the
+default search box id) follows SearXNG's google_cse engine, and the DuckDuckGo request and page reading
+(search/ddg.go) its duckduckgo engine, both read for this. Its tests compare its results with a running SearXNG.

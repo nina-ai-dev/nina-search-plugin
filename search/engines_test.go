@@ -56,7 +56,7 @@ func TestCSE(t *testing.T) {
 	}
 	q := reqs[1]
 	for _, want := range []string{"cx=partner-pub-0000000000000000%3Atest", "q=heat+pump+%26+you", "cse_tok=TOKEN-ONE", "cselibv=lib0123",
-		"exp=cc%2Capo", "hl=en", "safe=off", "\nReferer: https://cse.google.com/", "\nUser-Agent: Mozilla/"} {
+		"exp=cc%2Capo", "hl=en", "safe=off", "\nReferer: https://cse.google.com/", "\nUser-Agent: Nina/"} {
 		if !strings.Contains(q, want) {
 			t.Errorf("its request has no %q: %s", want, q)
 		}
