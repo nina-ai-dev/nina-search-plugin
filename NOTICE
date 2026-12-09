@@ -1,0 +1,5 @@
+nina-search-plugin
+Copyright © 2026 ibnHatab. Licensed under the Anti-Capitalist Software License v1.4 (LICENSE).
+
+Written for Nina from the public behaviour of the services it asks (their addresses, parameters and answers); it
+contains no code of SearXNG (AGPL-3.0), whose results it is compared with in its tests.
