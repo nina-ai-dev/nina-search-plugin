@@ -1,9 +1,9 @@
-nina-searxng
+nina-search-plugin
 Not affiliated with or endorsed by the SearXNG project.
 Copyright © 2026 ibnHatab. Licensed under the GNU Affero General Public License v3.0 (LICENSE), as SearXNG is.
 
-A port of SearXNG's metasearch to Go for Nina, as a WebAssembly module in her own process. No file of SearXNG is
-copied, but it was written from SearXNG's source, read for this, and not from the services' behaviour alone:
+Nina's own web search, in Go, as a WebAssembly module in her process. No file of SearXNG is copied, but parts were
+written after reading SearXNG's source, not from the services' behaviour alone:
   - the merging, scoring and grouping (search/search.go) follow SearXNG's searx/results.py, with its constants
     (8 and 20 for the grouping);
   - the Google request (search/cse.go: its parameters and the default search box id) follows SearXNG's

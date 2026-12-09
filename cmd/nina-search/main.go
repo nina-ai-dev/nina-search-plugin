@@ -1,6 +1,6 @@
 //go:build wasip1
 
-// nina-searxng: the search plugin as a WASM module on Nina's contract (nina-live wasmplug/ABI.md), loaded into her own
+// nina-search-plugin: the search plugin as a WASM module on Nina's contract (nina-live wasmplug/ABI.md), loaded into her own
 // process (TinyGo: -target=wasip1 -buildmode=c-shared; or GOOS=wasip1 GOARCH=wasm go build -buildmode=c-shared).
 // This file is the edge: her facilities (imports, module "nina") as the plugin's Host, its exports over buffers made
 // once. The plugin itself is package plugin; the search, package search.
@@ -13,7 +13,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/nina-ai-dev/nina-searxng/plugin"
+	"github.com/nina-ai-dev/nina-search-plugin/plugin"
 )
 
 func main() {} // a reactor: Nina calls its exports

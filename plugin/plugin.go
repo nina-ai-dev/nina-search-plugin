@@ -1,4 +1,4 @@
-// Package plugin is Nina's SearXNG plugin: her web search's own engine (nina-live websearch tries it first, through its
+// Package plugin is Nina's search plugin: her web search's own engine (nina-live websearch tries it first, through its
 // tool nina_web_search), in place of a SearXNG server. Its settings: which services to ask, the results' language,
 // safe search, another programmable search engine's id.
 package plugin
@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nina-ai-dev/nina-searxng/search"
+	"github.com/nina-ai-dev/nina-search-plugin/search"
 )
 
 // Host is Nina's facilities as the plugin uses them.

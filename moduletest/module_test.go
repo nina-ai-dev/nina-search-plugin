@@ -33,8 +33,8 @@ func TestMain(m *testing.M) {
 	if err != nil {
 		panic(err)
 	}
-	out := filepath.Join(dir, "nina-searxng.wasm")
-	cmd := exec.Command("go", "build", "-buildmode=c-shared", "-o", out, "../cmd/nina-searxng")
+	out := filepath.Join(dir, "nina-search.wasm")
+	cmd := exec.Command("go", "build", "-buildmode=c-shared", "-o", out, "../cmd/nina-search")
 	cmd.Env = append(os.Environ(), "GOOS=wasip1", "GOARCH=wasm", "CGO_ENABLED=0")
 	cmd.Stderr = os.Stderr
 	if err := cmd.Run(); err != nil {
@@ -80,7 +80,7 @@ func load(t *testing.T, out http.RoundTripper, config string) (*wasmplug.Plugin,
 		os.WriteFile(filepath.Join(data, "config"), []byte(config), 0o600)
 	}
 	var log bytes.Buffer
-	p, err := wasmplug.Load(context.Background(), wasm, wasmplug.Config{Name: "searxng", Data: data, Out: out, Log: &log, Tick: -1})
+	p, err := wasmplug.Load(context.Background(), wasm, wasmplug.Config{Name: "search", Data: data, Out: out, Log: &log, Tick: -1})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -151,7 +151,7 @@ func TestItsSettings(t *testing.T) {
 	// CONTROL: a service it does not have refuses its start (DuckDuckGo was dropped)
 	data := t.TempDir()
 	os.WriteFile(filepath.Join(data, "config"), []byte(`{"engines": "duckduckgo"}`), 0o600)
-	if _, err := wasmplug.Load(context.Background(), wasm, wasmplug.Config{Name: "searxng", Data: data, Tick: -1}); err == nil ||
+	if _, err := wasmplug.Load(context.Background(), wasm, wasmplug.Config{Name: "search", Data: data, Tick: -1}); err == nil ||
 		!strings.Contains(err.Error(), `no search service called "duckduckgo"`) {
 		t.Errorf("CONTROL: a service it does not have: %v", err)
 	}

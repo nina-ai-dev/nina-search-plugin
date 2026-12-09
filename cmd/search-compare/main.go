@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nina-ai-dev/nina-searxng/search"
+	"github.com/nina-ai-dev/nina-search-plugin/search"
 )
 
 var builtin = []string{

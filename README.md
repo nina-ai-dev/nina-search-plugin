@@ -1,10 +1,10 @@
-# nina-searxng
+# nina-search-plugin
 
-SearXNG's metasearch, ported to Go as a WebAssembly module in Nina's own process. It replaces the SearXNG
-server she used, because Google gives no search API without billing. It works the same on a phone as on a Pi.
-It is not affiliated with or endorsed by the SearXNG project.
+Nina's own web search, as a WebAssembly module in her process: no search server to run, no key, the same on a phone
+as on a Pi. It replaces the SearXNG server she used, because Google gives no search API without billing. It is not
+affiliated with or endorsed by the SearXNG project.
 
-It does what SearXNG did for her:
+It does what that server did for her:
 
 - **asks Google's programmable search box**, the way a web page's search box asks it (with the box's own token, no key);
 - **merges duplicates:** the same page found twice becomes one result. The address is compared without its scheme. The result keeps the longer text and title, and https over http;
@@ -35,8 +35,8 @@ go test ./...                                   # parsers on invented fixtures, 
 NINA_SEARCH_LIVE=1 go test ./moduletest -run TestTheRealServices -v    # the real services, from her host
 go run ./cmd/search-compare                     # against a running SearXNG (http://127.0.0.1:8888): how many of its
                                                 # first ten are in ours; -each: each service alone
-GOOS=wasip1 GOARCH=wasm go build -buildmode=c-shared -o nina-searxng.wasm ./cmd/nina-searxng
-tinygo build -target=wasip1 -buildmode=c-shared -no-debug -opt=z -o nina-searxng.wasm ./cmd/nina-searxng   # the release
+GOOS=wasip1 GOARCH=wasm go build -buildmode=c-shared -o nina-search.wasm ./cmd/nina-search
+tinygo build -target=wasip1 -buildmode=c-shared -no-debug -opt=z -o nina-search.wasm ./cmd/nina-search   # the release
 ```
 
 Compared with Pascal's SearXNG on 10 invented queries, where the same services answered both (2026-12-09):
