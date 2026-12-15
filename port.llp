@@ -1,0 +1,10 @@
+% nina-search-plugin in her ontology's terms (nina-live skills/nina/plugin-writing 4d): its port, checked by the
+% compiler against her classes; port.rows is generated from it by `metisc --rows` (nina-narratives ontology/ports.py
+% --write). It only reads: a search changes nothing in the world. Its one tool, nina_web_search, is her own (her
+% web_search calls it; never offered to her tasks), so the port names no tool. What it provides is what the web
+% says, each result a statement with its source.
+catalog search_port 1.
+include "ontology/port/terms.llp".
+
+type search_skill < skill {search}.
+provides(search, statement).
