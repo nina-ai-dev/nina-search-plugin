@@ -6,6 +6,7 @@
 name: search
 kind: endpoints                 # no Metis domain of its own: its tool is her web search's
 category: services/information
+targets: [host, android]   # the devices it is deployed on (nina-live market/targets.go): computers and Android
 version: 0.2.0
 line: "web search: her own, with no server and no key: Google's programmable search, its results merged and ranked"
 module:                         # a WASM module in Nina's own process, on her contract (nina-live wasmplug/ABI.md): her
